@@ -1,0 +1,36 @@
+{
+  "points": {
+    "weaponCategories": {
+      "assault": 10,
+      "carbine": 10,
+      "lmg": 10,
+      "sniper": 20,
+      "shotgun": 15,
+      "pdw": 10,
+      "pistol": 25,
+      "gadget": 5,
+      "other": 0
+    },
+    "vehicleCategories": {
+      "tank": 5,
+      "helicopter": 10,
+      "plane": 15,
+      "apc": 20,
+      "aa": 25,
+      "boat": 30,
+      "car": 20,
+      "other": 0
+    },
+    "bonuses": {
+      "headshot": 20,
+      "assist": 15,
+      "revenge": 5,
+      "vehicleDestroy": 15
+    },
+    "gameResults": {
+      "win": 100,
+      "loss": -90,
+      "death": -15
+    }
+  }
+}

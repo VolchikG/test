@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battlefield 3 Stats</title>
+    <link rel="stylesheet" href="/src/client/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="https://static.wikia.nocookie.net/battlefield/images/9/99/Battlefield_3_Icon.png">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-crosshairs"></i>
+                    <h1>Battlefield 3<span>Stats</span></h1>
+                </div>
+                <nav class="nav-menu">
+                    <a href="#stats" class="nav-link active"><i class="fas fa-chart-bar"></i> Статистика</a>
+                    <a href="#weapons" class="nav-link"><i class="fas fa-gun"></i> Оружие</a>
+                    <a href="#vehicles" class="nav-link"><i class="fas fa-helicopter"></i> Транспорт</a>
+                </nav>
+                <div class="header-actions">
+                    <button class="btn-refresh" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Обновить данные
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основная статистика -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Информация об игроке -->
+            <section class="player-info">
+                <div class="player-card" id="playerCard">
+                    <div class="player-avatar">
+                        <img id="playerAvatar" src="https://api.dicebear.com/7.x/identicon/svg?seed=BF3Player" alt="Аватар игрока">
+                    </div>
+                    <div class="player-details">
+                        <div class="player-header">
+                            <div class="player-name-wrapper">
+                                <h2 id="currentPlayer">Выберите игрока</h2>
+                                <div class="player-change-trigger" id="changeBtn">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    <div class="change-tooltip"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="player-tags">
+                            <span class="tag assault"><i class="fas fa-medal"></i> Штурмовик</span>
+                            <span class="tag engineer"><i class="fas fa-cogs"></i> Инженер</span>
+                            <span class="tag recon"><i class="fas fa-eye"></i> Разведчик</span>
+                            <span class="tag support"><i class="fas fa-shield-alt"></i> Поддержка</span>
+                        </div>
+                        <div class="player-stats-summary">
+                            <div class="stat-item">
+                                <div class="stat-icon"><i class="fas fa-skull"></i></div>
+                                <div class="stat-value" id="totalKills">0</div>
+                                <div class="stat-label">Убийств</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon"><i class="fas fa-skull-crossbones"></i></div>
+                                <div class="stat-value" id="totalDeaths">0</div>
+                                <div class="stat-label">Смертей</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                                <div class="stat-value" id="totalWins">0</div>
+                                <div class="stat-label">Побед</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                                <div class="stat-value" id="totalHours">0h 00min</div>
+                                <div class="stat-label">Время в игре</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Модальное окно выбора игрока -->
+            <div class="player-modal" id="playerModal">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3><i class="fas fa-users"></i> Выберите игрока</h3>
+                        <button class="modal-close" id="modalClose">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="player-options" id="playerOptions">
+                            <div class="loading-players">
+                                <i class="fas fa-spinner fa-spin"></i> Загрузка списка игроков...
+                            </div>
+                        </div>
+                        <div class="online-players-menu">
+                            <button class="online-players-btn">
+                                <i class="fas fa-wifi"></i> Игроки онлайн
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <p class="modal-hint">Выберите игрока для загрузки статистики</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ключевые показатели -->
+            <section class="key-metrics" id="stats">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> Ключевые показатели</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card kd">
+                        <div class="metric-header">
+                            <h3>K/D</h3>
+                            <i class="fas fa-crosshairs"></i>
+                        </div>
+                        <div class="metric-value" id="kdRatio">0.00</div>
+                        <div class="metric-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill kd-fill"></div>
+                            </div>
+                        </div>
+                        <div class="metric-details">
+                            <div class="detail">
+                                <span>Убийств:</span>
+                                <span id="killsCount">0</span>
+                            </div>
+                            <div class="detail">
+                                <span>Смертей:</span>
+                                <span id="deathsCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card wl">
+                        <div class="metric-header">
+                            <h3>W/L</h3>
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="metric-value" id="wlRatio">0.00</div>
+                        <div class="metric-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill wl-fill"></div>
+                            </div>
+                        </div>
+                        <div class="metric-details">
+                            <div class="detail">
+                                <span>Побед:</span>
+                                <span id="winsCount">0</span>
+                            </div>
+                            <div class="detail">
+                                <span>Поражений:</span>
+                                <span id="lossesCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card accuracy">
+                        <div class="metric-header">
+                            <h3>Точность</h3>
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="metric-value" id="accuracyRate">0.0%</div>
+                        <div class="metric-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill accuracy-fill"></div>
+                            </div>
+                        </div>
+                        <div class="metric-details">
+                            <div class="detail">
+                                <span>В голову:</span>
+                                <span id="headshotsCount">0</span>
+                            </div>
+                            <div class="detail">
+                                <span>Попадания:</span>
+                                <span id="totalShots">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card score">
+                        <div class="metric-header">
+                            <h3 >Общий счёт</h3>
+                        </div>
+                        <div class="metric-value" id="totalScore">0</div>
+                        <div class="metric-subtitle">очков</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Детальная статистика -->
+            <section class="detailed-stats">
+                <h2 class="section-title"><i class="fas fa-table"></i> Детальная статистика</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3><i class="fas fa-skull"></i> Боевая эффективность</h3>
+                        <div class="stats-list">
+                            <div class="stat-row">
+                                <span class="stat-label">Убийств:</span>
+                                <span class="stat-value" id="statKills">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Смерти:</span>
+                                <span class="stat-value" id="statDeaths">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Помощь союзникам:</span>
+                                <span class="stat-value" id="statAssists">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Убийств в голову:</span>
+                                <span class="stat-value" id="statHeadshots">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3><i class="fas fa-flag"></i> Результаты игр</h3>
+                        <div class="stats-list">
+                            <div class="stat-row">
+                                <span class="stat-label">Побед:</span>
+                                <span class="stat-value" id="statWins">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Поражений:</span>
+                                <span class="stat-value" id="statLosses">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Процент побед:</span>
+                                <span class="stat-value" id="statWinPercent">0.0%</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Всего игр:</span>
+                                <span class="stat-value" id="statTotalGames">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Статистика оружия -->
+            <section class="weapons-section" id="weapons">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fas fa-gun"></i> Статистика оружия</h2>
+                    <button class="settings-button">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="weapons-table">
+                        <thead>
+                            <tr>
+                                <th class="weapon-name">Оружие</th>
+                                <th class="weapon-kills">Убийств</th>
+                                <th class="weapon-stars">Звёзды</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weaponsTableBody">
+                            <tr>
+                                <td colspan="3" class="loading-cell">
+                                    <i class="fas fa-user"></i> Выберите игрока для загрузки данных
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="section-gap"></section>
+
+            <!-- Статистика транспорта -->
+            <section class="vehicles-section" id="vehicles">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fas fa-helicopter"></i> Статистика транспорта</h2>
+                    <button class="settings-button">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table class="vehicles-table">
+                        <thead>
+                            <tr>
+                                <th class="vehicle-name">Транспорт</th>
+                                <th class="vehicle-kills">Убийств</th>
+                                <th class="vehicle-stars">Звёзды</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehiclesTableBody">
+                            <tr>
+                                <td colspan="3" class="loading-cell">
+                                    <i class="fas fa-user"></i> Выберите игрока для загрузки данных
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-crosshairs"></i>
+                    <span>BF3Stats</span>
+                </div>
+                <div class="footer-copyright">
+                    <p>© 2026 Battlefield 3 Stats Tracker. Разработан Discord: volchik</p>
+                    <p class="disclaimer">Это неофициальный сайт. Battlefield 3 является гениальным творением одного безумного человека.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="/src/client/js/script.js"></script>
+    <script src="/src/client/js/serveronline.js"></script>
+</body>
+</html>
